@@ -1,0 +1,71 @@
+:root {
+  --bg: #0f1420;
+  --panel: #182033;
+  --panel2: #202b45;
+  --text: #e6ebf5;
+  --muted: #8b97ad;
+  --accent: #5aa2ff;
+  --good: #46d188;
+  --warn: #ffb347;
+  --bad: #ff6b6b;
+  --border: #2b3856;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 14px/1.5 -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+header { display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; border-bottom: 1px solid var(--border); }
+h1 { font-size: 20px; margin: 0; }
+h2 { font-size: 17px; margin: 0 0 8px; }
+h3 { font-size: 15px; margin: 20px 0 8px; }
+.muted { color: var(--muted); }
+.device-bar { display: flex; align-items: center; gap: 8px; }
+select, input, button {
+  background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+  border-radius: 8px; padding: 7px 10px; font-size: 13px;
+}
+input { width: 90px; }
+button { cursor: pointer; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #08111f; font-weight: 600; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+kbd { background: var(--panel2); border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; }
+.tabs { display: flex; gap: 6px; padding: 10px 24px 0; }
+.tab { background: transparent; border-bottom: 2px solid transparent; border-radius: 0; }
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.panel { display: none; padding: 20px 24px 60px; }
+.panel.active { display: block; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 12px 0; }
+.controls.wrap label { display: flex; flex-direction: column; gap: 4px; }
+.stage { position: relative; height: 120px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; margin: 14px 0; display: flex; align-items: center; justify-content: center; }
+.beat-dot { width: 28px; height: 28px; border-radius: 50%; background: var(--panel2); border: 2px solid var(--border); transition: transform .08s, background .08s; }
+.beat-dot.tick { background: var(--accent); transform: scale(1.35); }
+.beat-dot.late { background: var(--bad); }
+.flash-row { position: absolute; bottom: 10px; display: flex; gap: 4px; }
+.flash-row span { width: 8px; height: 8px; border-radius: 2px; background: var(--panel2); }
+.flash-row span.on { background: var(--good); }
+.status { color: var(--muted); margin: 8px 0; }
+.result { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin: 12px 0; white-space: pre-wrap; }
+.histogram { display: flex; align-items: flex-end; gap: 6px; margin: 16px 0; min-height: 120px; flex-wrap: wrap; }
+.hist-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.hist-bar { width: 38px; background: var(--accent); border-radius: 4px 4px 0 0; min-height: 2px; position: relative; }
+.hist-bar.outlier { background: var(--warn); }
+.hist-bar .cnt { position: absolute; top: -18px; font-size: 11px; color: var(--muted); }
+.hist-col .lbl { font-size: 10px; color: var(--muted); }
+.timeline { margin-top: 12px; overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 12px; }
+th, td { border: 1px solid var(--border); padding: 6px 8px; text-align: right; }
+th { background: var(--panel2); position: sticky; top: 0; }
+.grade-perfect { color: var(--good); font-weight: 600; }
+.grade-good { color: var(--warn); font-weight: 600; }
+.grade-miss, .grade-blank { color: var(--bad); }
+.device-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+.device-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+.device-card.current { border-color: var(--accent); }
+.device-card h4 { margin: 0 0 8px; }
+.device-card dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; }
+.device-card dt { color: var(--muted); }
+.raw { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px; max-height: 280px; overflow: auto; }
+.pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; border: 1px solid var(--border); }
+.pill.ok { color: var(--good); border-color: var(--good); }
+.pill.warn { color: var(--warn); border-color: var(--warn); }

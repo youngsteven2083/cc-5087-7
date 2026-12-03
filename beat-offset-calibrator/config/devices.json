@@ -1,0 +1,49 @@
+{
+  "devices": [
+    {
+      "id": "generic-60fps",
+      "name": "通用设备 60Hz / 48kHz",
+      "frameRate": 60,
+      "audioSampleRate": 48000,
+      "outputLatencyFrames": 4,
+      "inputLatencyFrames": 2,
+      "inputJitterMs": 8,
+      "note": "浏览器 AudioContext 常见量级：输出 4 帧 + 输入 2 帧",
+      "outputLatencyMs": 66.667,
+      "inputLatencyMs": 33.333,
+      "outputLatencySamples": 3200,
+      "inputLatencySamples": 1600,
+      "fixedLatencyMs": 100
+    },
+    {
+      "id": "high-refresh-120",
+      "name": "高刷设备 120Hz / 48kHz",
+      "frameRate": 120,
+      "audioSampleRate": 48000,
+      "outputLatencyFrames": 3,
+      "inputLatencyFrames": 1,
+      "inputJitterMs": 5,
+      "note": "高帧率下整帧更短，固定延迟更低",
+      "outputLatencyMs": 25,
+      "inputLatencyMs": 8.333,
+      "outputLatencySamples": 1200,
+      "inputLatencySamples": 400,
+      "fixedLatencyMs": 33.333
+    },
+    {
+      "id": "mobile-30fps",
+      "name": "移动设备 30Hz / 44.1kHz",
+      "frameRate": 30,
+      "audioSampleRate": 44100,
+      "outputLatencyFrames": 3,
+      "inputLatencyFrames": 2,
+      "inputJitterMs": 15,
+      "note": "移动端蓝牙/省电模式常见，抖动偏大",
+      "outputLatencyMs": 100,
+      "inputLatencyMs": 66.667,
+      "outputLatencySamples": 4410,
+      "inputLatencySamples": 2940,
+      "fixedLatencyMs": 166.667
+    }
+  ]
+}

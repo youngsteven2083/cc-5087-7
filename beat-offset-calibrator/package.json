@@ -1,0 +1,18 @@
+{
+  "name": "beat-offset-calibrator",
+  "version": "1.0.0",
+  "description": "节拍偏移校准器：设备固定延迟/输入抖动建模、漏拍离群建模、盲留谱验证、带独立图形入口",
+  "private": true,
+  "type": "commonjs",
+  "bin": {
+    "beat-calib": "bin/start.js"
+  },
+  "scripts": {
+    "start": "node bin/start.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}

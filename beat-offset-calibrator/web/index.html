@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>节拍偏移校准器</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header>
+  <h1>节拍偏移校准器</h1>
+  <div class="device-bar">
+    <span>当前设备：</span>
+    <select id="deviceSelect"></select>
+    <span id="deviceMeta" class="muted"></span>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" data-tab="calibrate">校准关卡</button>
+  <button class="tab" data-tab="scenarios">场景实验</button>
+  <button class="tab" data-tab="review">逐步复看</button>
+  <button class="tab" data-tab="devices">设备配置</button>
+</nav>
+
+<!-- 校准关卡：跟随固定间隔校准音敲键并回听 -->
+<section id="tab-calibrate" class="panel active">
+  <h2>可玩校准关卡</h2>
+  <p class="muted">校准音按固定间隔播放（含设备固定延迟）。跟随拍点敲 <kbd>空格</kbd>/<kbd>F</kbd>/<kbd>J</kbd>，结束后从偏移残差分布复盘。</p>
+  <div class="controls">
+    <label>BPM <input id="calBpm" type="number" value="120" min="40" max="240" /></label>
+    <label>拍数 <input id="calCount" type="number" value="16" min="8" max="64" /></label>
+    <label>模拟输出延迟 ms <input id="calOutputDelay" type="number" value="80" /></label>
+    <label>模拟输入抖动 ms <input id="calJitter" type="number" value="8" /></label>
+    <button id="calStart" class="primary">开始校准音</button>
+    <button id="calStop" disabled>停止</button>
+  </div>
+  <div class="stage">
+    <div id="metronome" class="beat-dot"></div>
+    <div class="flash-row" id="flashRow"></div>
+  </div>
+  <div id="calStatus" class="status">就绪</div>
+  <div id="calResult" class="result"></div>
+  <div id="calHistogram" class="histogram"></div>
+</section>
+
+<!-- 场景实验：漂移/抢拍/漏拍/段延迟等 -->
+<section id="tab-scenarios" class="panel">
+  <h2>场景实验</h2>
+  <div class="controls">
+    <label>场景
+      <select id="scenarioSelect">
+        <option value="fixed-delay">固定设备延迟</option>
+        <option value="clock-drift">时钟漂移</option>
+        <option value="player-early">玩家固定抢拍</option>
+        <option value="missed-beat">演奏者突然漏掉一拍</option>
+        <option value="segment-delay">整段等量延迟</option>
+        <option value="missed-heldout">漏拍 + 留出节拍验证</option>
+        <option value="ambiguous">歧义节拍（退回补敲）</option>
+        <option value="outlier-tap">离群多敲</option>
+      </select>
+    </label>
+    <label>方法
+      <select id="methodSelect">
+        <option value="grid-mad">对齐拍号 → MAD 离群 → 估时偏</option>
+        <option value="two-step">先对齐拍号再估设备时偏</option>
+        <option value="joint-dp">联合求漏拍位置与固定延迟</option>
+        <option value="drift">漂移回归（OLS）</option>
+        <option value="shift">整段延迟检测</option>
+      </select>
+    </label>
+    <button id="runScenario" class="primary">运行</button>
+  </div>
+  <div id="scenarioResult" class="result"></div>
+  <div id="scenarioHistogram" class="histogram"></div>
+  <div id="scenarioTimeline" class="timeline"></div>
+</section>
+
+<!-- 逐步复看：可单独选取偏移残差分布 -->
+<section id="tab-review" class="panel">
+  <h2>逐步复看</h2>
+  <div class="controls">
+    <label>选择会话
+      <select id="reviewSelect"></select>
+    </label>
+    <label>视图
+      <select id="reviewView">
+        <option value="all">全部（分布 + 时间线）</option>
+        <option value="distribution">仅偏移残差分布</option>
+        <option value="timeline">仅逐拍时间线</option>
+      </select>
+    </label>
+    <button id="refreshReview">重新载入</button>
+  </div>
+  <div id="reviewSummary" class="result"></div>
+  <div id="reviewHistogram" class="histogram"></div>
+  <div id="reviewTimeline" class="timeline"></div>
+</section>
+
+<!-- 设备配置：整帧记录延迟，可读回 -->
+<section id="tab-devices" class="panel">
+  <h2>设备配置</h2>
+  <p class="muted">延迟以整帧记录，另存帧率与音频采样率；切换设备后配置会写回磁盘并可重新读入。</p>
+  <div id="deviceList" class="device-list"></div>
+  <h3>新增 / 编辑设备</h3>
+  <div class="controls wrap">
+    <label>ID <input id="dId" value="custom-device" /></label>
+    <label>名称 <input id="dName" value="自定义设备" /></label>
+    <label>帧率 Hz <input id="dFps" type="number" value="60" /></label>
+    <label>音频采样率 <input id="dRate" type="number" value="48000" /></label>
+    <label>输出延迟（帧） <input id="dOutFrames" type="number" value="4" /></label>
+    <label>输入延迟（帧） <input id="dInFrames" type="number" value="2" /></label>
+    <label>输入抖动 ms <input id="dJitter" type="number" value="8" /></label>
+    <button id="saveDevice" class="primary">保存设备</button>
+  </div>
+  <pre id="deviceRaw" class="raw"></pre>
+</section>
+
+<script src="calibrator-web.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
