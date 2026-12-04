@@ -69,3 +69,31 @@ th { background: var(--panel2); position: sticky; top: 0; }
 .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; border: 1px solid var(--border); }
 .pill.ok { color: var(--good); border-color: var(--good); }
 .pill.warn { color: var(--warn); border-color: var(--warn); }
+
+/* 节拍偏移校准：迁移行为与残差分布同屏核对 */
+.check-grid { display: grid; grid-template-columns: minmax(380px, 5fr) minmax(460px, 7fr); gap: 16px; align-items: start; }
+@media (max-width: 1000px) { .check-grid { grid-template-columns: 1fr; } }
+.check-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+.check-card h3 { margin-top: 14px; }
+.check-card h3:first-child { margin-top: 0; }
+.version-badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; margin-right: 6px; border: 1px solid var(--border); }
+.version-badge.v1 { color: var(--warn); border-color: var(--warn); }
+.version-badge.v2 { color: var(--good); border-color: var(--good); }
+.version-badge.unknown { color: var(--bad); border-color: var(--bad); }
+.kv-line { margin: 3px 0; }
+.kv-line b { color: var(--text); }
+.strategy-box { border: 1px dashed var(--border); border-radius: 8px; padding: 8px 10px; margin: 8px 0; font-size: 12px; }
+.strategy-box.selected { border-color: var(--good); background: rgba(70, 209, 136, .08); }
+.seg-table { font-size: 12px; }
+.seg-table th, .seg-table td { padding: 4px 6px; }
+.beat-chips { display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; width: 100%; margin-top: 2px; }
+.beat-chip { font-size: 10px; color: var(--accent); background: var(--panel2); border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; cursor: pointer; line-height: 16px; }
+.beat-chip:hover { border-color: var(--accent); }
+.beat-chip.miss { color: var(--bad); border-color: var(--bad); }
+.residual-row.highlight { background: rgba(90, 162, 255, .18); }
+.verdict-ok { border-color: var(--good) !important; color: var(--good); }
+.verdict-bad { border-color: var(--bad) !important; color: var(--bad); }
+.inline-check { flex-direction: row !important; align-items: center; gap: 6px; color: var(--muted); }
+.inline-check input { width: auto; }
+.rhythm-stage { height: 110px; margin: 10px 0; }
+.histogram.beat-ref .hist-col { width: 46px; }

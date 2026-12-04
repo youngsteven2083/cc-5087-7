@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 'use strict';
 
 const device = require('./device');
@@ -8,6 +9,8 @@ const scenarios = require('./scenarios');
 const judge = require('./judge');
 const review = require('./review');
 const blindchart = require('./blindchart');
+const migration = require('./migration');
+const profile = require('./profile');
 
 module.exports = {
   ...device,
@@ -18,4 +21,7 @@ module.exports = {
   ...judge,
   ...review,
   ...blindchart,
+  migration,
+  legacy: migration,
+  profile,
 };

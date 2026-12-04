@@ -13,6 +13,8 @@ const calib = require('./calibrator');
 const { Judge } = require('./judge');
 const { generateBlindChart, settleBlindChart } = require('./blindchart');
 const { buildReview } = require('./review');
+const migration = require('./migration');
+const profileStore = require('./profile');
 
 const WEB_DIR = path.join(__dirname, '..', 'web');
 const MIME = {
@@ -24,8 +26,9 @@ const MIME = {
 };
 
 class AppServer {
-  constructor() {
+  constructor(options = {}) {
     this.store = new DeviceStore();
+    this.archive = new profileStore.CalibrationArchive(options.calibrationDir ?? profileStore.DEFAULT_CALIB_DIR);
     this.server = http.createServer((req, res) => this.handle(req, res));
   }
 
@@ -113,13 +116,110 @@ class AppServer {
         // 图形端实时采集的敲击直接送入同一套校准逻辑
         result = this.runCalibration({ ...body, scenario: null, taps: body.taps, beatTimes: body.beatTimes });
         break;
+      case 'GET /api/legacy/records':
+        // 两份输入器名称相同而延迟不同的旧校准结果在此同时保留
+        result = { records: this.archive.listLegacyRecords(), strategy: migration.compareConversionStrategies() };
+        break;
+      case 'POST /api/legacy/inspect': {
+        const rec = body.record ?? {};
+        result = {
+          identification: migration.identifyVersion(rec),
+          firstNoteOffset: migration.validateFirstNoteOffset(rec),
+          strategy: migration.SELECTED_CONVERSION_STRATEGY,
+        };
+        break;
+      }
+      case 'POST /api/legacy/migrate': {
+        const saved = body.save ? this.archive.importLegacy(body.file, { save: true }) : null;
+        const bundle = body.record
+          ? (() => {
+              const identification = migration.identifyVersion(body.record);
+              const profile = migration.migrateRecord(body.record);
+              return { identification, validation: profile.firstNoteOffset, profile };
+            })()
+          : this.archive.importLegacy(body.file, { save: false });
+        result = { ...bundle, saved };
+        break;
+      }
+      case 'POST /api/calibration-tone/open':
+        // 在节奏演奏台重开（转换后的）有固定延迟的校准音，复查偏移残差分布
+        result = profileStore.openCalibrationTone({
+          archive: this.archive,
+          file: body.file,
+          profileId: body.profileId,
+          record: body.record,
+          calibrationOptions: body.calibrationOptions ?? {},
+        });
+        break;
+      case 'GET /api/profiles':
+        result = { profiles: this.archive.listProfiles() };
+        break;
+      case 'POST /api/profiles':
+        result = this.saveProfileFromBody(body);
+        break;
+      case 'POST /api/practice/replay':
+        // 用相同（确定性种子）敲击时刻回放练习场景；分布记录回指拍位，
+        // 漏拍用对应输出复查“漏拍不平移后续对应”。
+        result = profileStore.replayPractice({
+          scenario: body.scenario ?? 'missed-beat',
+          overrides: body.overrides ?? {},
+          method: body.method ?? 'grid-mad',
+          options: body.options ?? {},
+          taps: body.taps,
+          beatTimes: body.beatTimes,
+          sampleRate: body.sampleRate ?? 48000,
+          frameRate: body.frameRate ?? 60,
+          archive: this.archive,
+          save: !!body.save,
+          profileName: body.name,
+        });
+        break;
       default:
+        if (req.method === 'GET' && url.pathname.startsWith('/api/profiles/')) {
+          result = this.archive.loadProfile(decodeURIComponent(url.pathname.slice('/api/profiles/'.length)));
+          break;
+        }
         res.writeHead(404, { 'Content-Type': 'application/json' });
         return res.end(JSON.stringify({ error: `未知接口: ${route}` }));
     }
 
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
     res.end(JSON.stringify(result));
+  }
+
+  // 图形端把一次校准（实时或场景）存为校准档：记录采样率参考钟与拍位回指残差
+  saveProfileFromBody(body) {
+    let calibration;
+    let beats = body.beatTimes ?? [];
+    let taps = body.taps ?? [];
+    if (body.scenario) {
+      const sc = scenarios.runScenario(body.scenario, body.overrides ?? {});
+      beats = sc.beats; taps = sc.taps;
+      calibration = this.runCalibration({
+        scenario: body.scenario, method: body.method ?? 'grid-mad', overrides: body.overrides ?? {}, options: body.options ?? {},
+      });
+      if (calibration.base) calibration = calibration.base;
+    } else {
+      calibration = this.runCalibration({ method: body.method ?? 'grid-mad', taps, beatTimes: beats, options: body.options ?? {} });
+      if (calibration.base) calibration = calibration.base;
+      if (body.method === 'joint-dp' && calibration.path) {
+        calibration.matches = calibration.path.filter((p) => p.kind === 'match').map((p) => ({
+          beatIndex: p.beatIndex, beatTime: beats[p.beatIndex], tapTime: p.tapTime, residual: p.residual,
+        }));
+        calibration.inlierResiduals = calibration.matches.map((m) => m.residual);
+        calibration.outlierResiduals = [];
+      }
+    }
+    const currentDevice = this.store.current();
+    const sampleRate = Number(body.sampleRate ?? currentDevice?.audioSampleRate ?? 48000);
+    const frameRate = Number(body.frameRate ?? currentDevice?.frameRate ?? 60);
+    const profile = profileStore.buildCalibrationProfile({
+      name: body.name ?? '图形端校准档',
+      calibration, beats, taps, sampleRate, frameRate,
+      inputter: body.inputter ?? (currentDevice ? { name: currentDevice.name, id: currentDevice.id } : null),
+      source: { kind: body.scenario ? 'scenario' : 'live-graphical-entry', scenario: body.scenario ?? null },
+    });
+    return this.archive.saveProfile(profile);
   }
 
   runCalibration(body) {

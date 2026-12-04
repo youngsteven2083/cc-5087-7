@@ -1,14 +1,20 @@
 {
   "devices": [
     {
+      "schemaVersion": 2,
+      "compensationUnit": "samples",
       "id": "generic-60fps",
       "name": "通用设备 60Hz / 48kHz",
       "frameRate": 60,
       "audioSampleRate": 48000,
+      "referenceClock": {
+        "frameRate": 60,
+        "sampleRate": 48000
+      },
       "outputLatencyFrames": 4,
       "inputLatencyFrames": 2,
       "inputJitterMs": 8,
-      "note": "浏览器 AudioContext 常见量级：输出 4 帧 + 输入 2 帧",
+      "note": "浏览器 AudioContext 常见量级：输出 4 帧 + 输入 2 帧；已迁为采样数记录（3200 + 1600 采样）",
       "outputLatencyMs": 66.667,
       "inputLatencyMs": 33.333,
       "outputLatencySamples": 3200,
@@ -16,14 +22,20 @@
       "fixedLatencyMs": 100
     },
     {
+      "schemaVersion": 2,
+      "compensationUnit": "samples",
       "id": "high-refresh-120",
       "name": "高刷设备 120Hz / 48kHz",
       "frameRate": 120,
       "audioSampleRate": 48000,
+      "referenceClock": {
+        "frameRate": 120,
+        "sampleRate": 48000
+      },
       "outputLatencyFrames": 3,
       "inputLatencyFrames": 1,
       "inputJitterMs": 5,
-      "note": "高帧率下整帧更短，固定延迟更低",
+      "note": "高帧率下整帧更短，固定延迟更低；已迁为采样数记录（1200 + 400 采样）",
       "outputLatencyMs": 25,
       "inputLatencyMs": 8.333,
       "outputLatencySamples": 1200,
@@ -31,14 +43,20 @@
       "fixedLatencyMs": 33.333
     },
     {
+      "schemaVersion": 2,
+      "compensationUnit": "samples",
       "id": "mobile-30fps",
       "name": "移动设备 30Hz / 44.1kHz",
       "frameRate": 30,
       "audioSampleRate": 44100,
+      "referenceClock": {
+        "frameRate": 30,
+        "sampleRate": 44100
+      },
       "outputLatencyFrames": 3,
       "inputLatencyFrames": 2,
       "inputJitterMs": 15,
-      "note": "移动端蓝牙/省电模式常见，抖动偏大",
+      "note": "移动端蓝牙/省电模式常见，抖动偏大；已迁为采样数记录（4410 + 2940 采样）",
       "outputLatencyMs": 100,
       "inputLatencyMs": 66.667,
       "outputLatencySamples": 4410,

@@ -1,0 +1,159 @@
+{
+  "format": "beat-offset-calibrator/calibration-tone",
+  "schemaVersion": 1,
+  "kind": "fixed-delay-tone",
+  "recordId": "legacy-tone-u01-delay166-rateswitch",
+  "savedAt": "2026-02-03T19:40:00.000Z",
+  "appVersion": "0.9.0",
+  "inputDeviceName": "USB 麦克风 U-01",
+  "inputter": {
+    "name": "USB 麦克风 U-01",
+    "id": "usb-mic-u01",
+    "kind": "audio-input"
+  },
+  "firstNoteOffsetMs": 0,
+  "firstBeatOffsetMs": 0,
+  "device": {
+    "id": "mobile-30fps",
+    "name": "移动设备 30Hz（会话中采样率切换）",
+    "frameRate": 30,
+    "audioSampleRate": 48000,
+    "outputLatencyFrames": 3,
+    "inputLatencyFrames": 2,
+    "inputJitterMs": 15
+  },
+  "sampleRateSegments": [
+    {
+      "segmentId": "rate-48k",
+      "startBeatIndex": 0,
+      "endBeatIndex": 5,
+      "frameRate": 30,
+      "sampleRate": 48000,
+      "outputLatencyFrames": 3,
+      "inputLatencyFrames": 2
+    },
+    {
+      "segmentId": "rate-44k1",
+      "startBeatIndex": 6,
+      "endBeatIndex": 11,
+      "frameRate": 30,
+      "sampleRate": 44100,
+      "outputLatencyFrames": 3,
+      "inputLatencyFrames": 2
+    }
+  ],
+  "tone": {
+    "bpm": 120,
+    "count": 12,
+    "firstBeatOffsetMs": 0,
+    "fixedDelayMs": 166.667,
+    "outputDelayMs": 100,
+    "inputDelayMs": 66.667
+  },
+  "beats": [
+    0,
+    500,
+    1000,
+    1500,
+    2000,
+    2500,
+    3000,
+    3500,
+    4000,
+    4500,
+    5000,
+    5500
+  ],
+  "taps": [
+    167.432,
+    657.1864,
+    1166.0272,
+    1665.4946,
+    2167.3857,
+    2668.9805,
+    3161.0226,
+    3669.573,
+    4166.2425,
+    4671.4717,
+    5158.7496,
+    5664.9424
+  ],
+  "events": [
+    {
+      "beatIndex": 0,
+      "kind": "tap",
+      "tapTime": 167.432
+    },
+    {
+      "beatIndex": 1,
+      "kind": "tap",
+      "tapTime": 657.1864
+    },
+    {
+      "beatIndex": 2,
+      "kind": "tap",
+      "tapTime": 1166.0272
+    },
+    {
+      "beatIndex": 3,
+      "kind": "tap",
+      "tapTime": 1665.4946
+    },
+    {
+      "beatIndex": 4,
+      "kind": "tap",
+      "tapTime": 2167.3857
+    },
+    {
+      "beatIndex": 5,
+      "kind": "tap",
+      "tapTime": 2668.9805
+    },
+    {
+      "beatIndex": 6,
+      "kind": "tap",
+      "tapTime": 3161.0226
+    },
+    {
+      "beatIndex": 7,
+      "kind": "tap",
+      "tapTime": 3669.573
+    },
+    {
+      "beatIndex": 8,
+      "kind": "tap",
+      "tapTime": 4166.2425
+    },
+    {
+      "beatIndex": 9,
+      "kind": "tap",
+      "tapTime": 4671.4717
+    },
+    {
+      "beatIndex": 10,
+      "kind": "tap",
+      "tapTime": 5158.7496
+    },
+    {
+      "beatIndex": 11,
+      "kind": "tap",
+      "tapTime": 5664.9424
+    }
+  ],
+  "result": {
+    "method": "grid-mad",
+    "offsetMs": 165.3757,
+    "offsetMedian": 166.1349,
+    "jitterMs": 4.3415,
+    "confidenceInterval": {
+      "level": 0.95,
+      "low": 162.6172,
+      "high": 168.1342,
+      "halfWidth": 2.7585,
+      "standardError": 1.2533,
+      "df": 11
+    },
+    "n": 12,
+    "missedBeats": []
+  }
+}

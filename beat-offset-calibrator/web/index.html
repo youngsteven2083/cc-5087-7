@@ -18,6 +18,7 @@
 
 <nav class="tabs">
   <button class="tab active" data-tab="calibrate">校准关卡</button>
+  <button class="tab" data-tab="offset-cal">节拍偏移校准</button>
   <button class="tab" data-tab="scenarios">场景实验</button>
   <button class="tab" data-tab="review">逐步复看</button>
   <button class="tab" data-tab="devices">设备配置</button>
@@ -25,8 +26,9 @@
 
 <!-- 校准关卡：跟随固定间隔校准音敲键并回听 -->
 <section id="tab-calibrate" class="panel active">
-  <h2>可玩校准关卡</h2>
-  <p class="muted">校准音按固定间隔播放（含设备固定延迟）。跟随拍点敲 <kbd>空格</kbd>/<kbd>F</kbd>/<kbd>J</kbd>，结束后从偏移残差分布复盘。</p>
+  <h2>可玩校准关卡（有固定延迟的校准音）</h2>
+  <p class="muted">校准音按固定间隔播放（含设备固定延迟）。跟随拍点敲 <kbd>空格</kbd>/<kbd>F</kbd>/<kbd>J</kbd>，
+  结束后从偏移残差分布复盘；可一键进入「节拍偏移校准」，同屏核对整帧→采样数迁移行为与残差分布。</p>
   <div class="controls">
     <label>BPM <input id="calBpm" type="number" value="120" min="40" max="240" /></label>
     <label>拍数 <input id="calCount" type="number" value="16" min="8" max="64" /></label>
@@ -34,6 +36,7 @@
     <label>模拟输入抖动 ms <input id="calJitter" type="number" value="8" /></label>
     <button id="calStart" class="primary">开始校准音</button>
     <button id="calStop" disabled>停止</button>
+    <button id="enterOffsetCal" class="primary">进入节拍偏移校准 →</button>
   </div>
   <div class="stage">
     <div id="metronome" class="beat-dot"></div>
@@ -42,6 +45,64 @@
   <div id="calStatus" class="status">就绪</div>
   <div id="calResult" class="result"></div>
   <div id="calHistogram" class="histogram"></div>
+</section>
+
+<!-- 节拍偏移校准：旧格式版本识别 + 整帧补偿迁采样数 + 残差分布同屏核对 -->
+<section id="tab-offset-cal" class="panel">
+  <h2>节拍偏移校准</h2>
+  <p class="muted">读取有固定延迟的校准音所用的旧格式并识别版本：v1 整帧补偿迁移为 v2 采样数，
+  校准档同时记录采样率转换参考钟；设备中途切换采样率时按生效区段分别重算采样。
+  左侧是版本与换算行为，右侧是可回指拍位的偏移残差分布，可同时核对。</p>
+
+  <div class="controls">
+    <label>旧校准结果
+      <select id="legacySelect"></select>
+    </label>
+    <button id="legacyRefresh">刷新旧档</button>
+    <button id="legacyMigrate" class="primary">识别版本并迁移</button>
+    <button id="toneReopen">在节奏演奏台重开校准音</button>
+  </div>
+  <div id="offsetCalStatus" class="status">正在载入旧校准结果…</div>
+
+  <div class="check-grid">
+    <div class="check-card">
+      <h3>校准档 · 版本识别与采样换算</h3>
+      <div id="migrationInfo" class="result">尚未载入记录。</div>
+      <h3>节奏演奏台（重开转换后的校准音）</h3>
+      <div class="stage rhythm-stage">
+        <div id="rhythmDot" class="beat-dot"></div>
+        <div class="flash-row" id="rhythmFlash"></div>
+      </div>
+      <div class="controls">
+        <button id="stagePlay" disabled>重放校准音（听）</button>
+        <span id="stageStatus" class="muted"></span>
+      </div>
+    </div>
+    <div class="check-card">
+      <h3>偏移残差分布（记录可回指对应拍位）</h3>
+      <div id="offsetHistogram" class="histogram">
+        <p class="muted">迁移或重开校准音后，这里显示残差直方图；柱下拍位标记与下表每行可互相定位。</p>
+      </div>
+      <div id="residualTable" class="timeline"></div>
+    </div>
+  </div>
+
+  <h3>练习场景：相同敲击时刻回放与漏拍复查</h3>
+  <div class="controls">
+    <label>练习场景
+      <select id="practiceScenario">
+        <option value="missed-beat" selected>演奏者突然漏掉一拍</option>
+        <option value="fixed-delay">固定设备延迟</option>
+        <option value="segment-delay">整段等量延迟（含段切换）</option>
+        <option value="outlier-tap">离群多敲</option>
+      </select>
+    </label>
+    <button id="practiceReplay" class="primary">用相同敲击时刻回放</button>
+    <label class="inline-check"><input type="checkbox" id="practiceSave" /> 同时保存为校准档</label>
+  </div>
+  <div id="correspondenceVerdict" class="result"></div>
+  <div id="practiceHistogram" class="histogram"></div>
+  <div id="practiceTable" class="timeline"></div>
 </section>
 
 <!-- 场景实验：漂移/抢拍/漏拍/段延迟等 -->
@@ -97,10 +158,11 @@
   <div id="reviewTimeline" class="timeline"></div>
 </section>
 
-<!-- 设备配置：整帧记录延迟，可读回 -->
+<!-- 设备配置：v2 采样数记录延迟并保存采样率参考钟，可读回 -->
 <section id="tab-devices" class="panel">
   <h2>设备配置</h2>
-  <p class="muted">延迟以整帧记录，另存帧率与音频采样率；切换设备后配置会写回磁盘并可重新读入。</p>
+  <p class="muted">延迟已从整帧补偿迁为<b>采样数</b>记录（v2），同时保留帧率、音频采样率作为转换参考钟与整帧出处；
+  切换设备后配置会写回磁盘并可重新读入。旧的整帧档（v1）仍可直接读取并迁移。</p>
   <div id="deviceList" class="device-list"></div>
   <h3>新增 / 编辑设备</h3>
   <div class="controls wrap">
